@@ -394,10 +394,14 @@ export class ZoomPlugin extends BasePlugin<
     const spreads = scrollScope.getSpreadPagesWithRotatedSize();
     if (!spreads.length) return false;
 
-    if (vp.clientWidth === 0 || vp.clientHeight === 0) return false;
-
-    const availableWidth = vp.clientWidth - 2 * vpGap;
-    const availableHeight = vp.clientHeight - 2 * vpGap;
+    if (vp.width === 0 || vp.height === 0) return false;
+    // Use offsetWidth/offsetHeight (vp.width/height) rather than clientWidth/clientHeight so
+    // that the zoom target is stable across scrollbar appear/disappear transitions. clientWidth
+    // shrinks when a classic (non-overlay) scrollbar appears, which would trigger a zoom
+    // recalculation that makes the scrollbar unnecessary, which triggers another recalculation
+    // in the opposite direction -- an infinite oscillation at certain container widths.
+    const availableWidth = vp.width - 2 * vpGap;
+    const availableHeight = vp.height - 2 * vpGap;
 
     if (availableWidth <= 0 || availableHeight <= 0) return false;
 
